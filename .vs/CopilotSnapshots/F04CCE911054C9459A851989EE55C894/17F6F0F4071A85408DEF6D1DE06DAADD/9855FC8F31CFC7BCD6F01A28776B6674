@@ -1,0 +1,362 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Windows.Forms;
+using QuanLyQuanCafe.BusinessLogic;
+using QuanLyQuanCafe.Models;
+
+namespace QuanLyQuanCafe
+{
+    public partial class SalesForm : Form
+    {
+        private BanBLL _banBLL;
+        private DoUongBLL _doUongBLL;
+        private HoaDonBLL _hoaDonBLL;
+        private int _currentHoaDonId = -1;
+
+        public SalesForm()
+        {
+            InitializeComponent();
+            _banBLL = new BanBLL();
+            _doUongBLL = new DoUongBLL();
+            _hoaDonBLL = new HoaDonBLL();
+            this.Text = "Bán hàng - Tạo Order";
+            this.StartPosition = FormStartPosition.CenterScreen;
+            this.Size = new System.Drawing.Size(1000, 700);
+        }
+
+        private void SalesForm_Load(object sender, EventArgs e)
+        {
+            SetupUI();
+            LoadTables();
+            LoadDrinks();
+        }
+
+        private void SetupUI()
+        {
+            // Main panel
+            Panel mainPanel = new Panel();
+            mainPanel.Dock = DockStyle.Fill;
+
+            // Left panel - Tables
+            Panel leftPanel = new Panel();
+            leftPanel.Width = 200;
+            leftPanel.Dock = DockStyle.Left;
+            leftPanel.BorderStyle = BorderStyle.FixedSingle;
+
+            Label lblTables = new Label();
+            lblTables.Text = "Chọn Bàn";
+            lblTables.Dock = DockStyle.Top;
+            lblTables.Height = 30;
+            lblTables.Font = new System.Drawing.Font("Arial", 12, System.Drawing.FontStyle.Bold);
+            leftPanel.Controls.Add(lblTables);
+
+            ListBox lstTables = new ListBox();
+            lstTables.Name = "lstTables";
+            lstTables.Dock = DockStyle.Fill;
+            lstTables.SelectedIndexChanged += LstTables_SelectedIndexChanged;
+            leftPanel.Controls.Add(lstTables);
+
+            mainPanel.Controls.Add(leftPanel);
+
+            // Center panel - Drinks and Order
+            Panel centerPanel = new Panel();
+            centerPanel.Dock = DockStyle.Fill;
+
+            // Top - Drinks selection
+            Panel drinksPanel = new Panel();
+            drinksPanel.Height = 300;
+            drinksPanel.Dock = DockStyle.Top;
+            drinksPanel.BorderStyle = BorderStyle.FixedSingle;
+
+            Label lblDrinks = new Label();
+            lblDrinks.Text = "Chọn Đồ uống";
+            lblDrinks.Dock = DockStyle.Top;
+            lblDrinks.Height = 30;
+            lblDrinks.Font = new System.Drawing.Font("Arial", 12, System.Drawing.FontStyle.Bold);
+            drinksPanel.Controls.Add(lblDrinks);
+
+            DataGridView dgvDrinks = new DataGridView();
+            dgvDrinks.Name = "dgvDrinks";
+            dgvDrinks.Dock = DockStyle.Fill;
+            dgvDrinks.AutoGenerateColumns = false;
+            dgvDrinks.AllowUserToAddRows = false;
+            dgvDrinks.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvDrinks.Columns.Add("MaDoUong", "Mã");
+            dgvDrinks.Columns.Add("TenDoUong", "Tên Đồ uống");
+            dgvDrinks.Columns.Add("DonGia", "Giá");
+            dgvDrinks.Columns.Add("MaDM", "Danh mục");
+
+            Panel drinksBtnPanel = new Panel();
+            drinksBtnPanel.Height = 40;
+            drinksBtnPanel.Dock = DockStyle.Bottom;
+
+            Button btnAddToOrder = new Button();
+            btnAddToOrder.Text = "Thêm vào Order";
+            btnAddToOrder.Width = 100;
+            btnAddToOrder.Click += BtnAddToOrder_Click;
+            drinksBtnPanel.Controls.Add(btnAddToOrder);
+
+            Label lblQuantity = new Label();
+            lblQuantity.Text = "Số lượng:";
+            lblQuantity.Left = 110;
+            lblQuantity.Width = 60;
+            lblQuantity.Top = 10;
+            drinksBtnPanel.Controls.Add(lblQuantity);
+
+            NumericUpDown numQuantity = new NumericUpDown();
+            numQuantity.Name = "numQuantity";
+            numQuantity.Left = 170;
+            numQuantity.Top = 10;
+            numQuantity.Width = 50;
+            numQuantity.Minimum = 1;
+            numQuantity.Value = 1;
+            drinksBtnPanel.Controls.Add(numQuantity);
+
+            drinksPanel.Controls.Add(drinksBtnPanel);
+            drinksPanel.Controls.Add(dgvDrinks);
+            centerPanel.Controls.Add(drinksPanel);
+
+            // Bottom - Order details
+            Panel orderPanel = new Panel();
+            orderPanel.Dock = DockStyle.Fill;
+            orderPanel.BorderStyle = BorderStyle.FixedSingle;
+
+            Label lblOrder = new Label();
+            lblOrder.Text = "Order hiện tại";
+            lblOrder.Dock = DockStyle.Top;
+            lblOrder.Height = 30;
+            lblOrder.Font = new System.Drawing.Font("Arial", 12, System.Drawing.FontStyle.Bold);
+            orderPanel.Controls.Add(lblOrder);
+
+            DataGridView dgvOrder = new DataGridView();
+            dgvOrder.Name = "dgvOrder";
+            dgvOrder.Dock = DockStyle.Fill;
+            dgvOrder.AutoGenerateColumns = false;
+            dgvOrder.AllowUserToAddRows = false;
+            dgvOrder.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvOrder.Columns.Add("MaDoUong", "Mã");
+            dgvOrder.Columns.Add("TenDoUong", "Tên Đồ uống");
+            dgvOrder.Columns.Add("SoLuong", "Số lượng");
+            dgvOrder.Columns.Add("ThanhTien", "Thành tiền");
+
+            Panel orderBtnPanel = new Panel();
+            orderBtnPanel.Height = 50;
+            orderBtnPanel.Dock = DockStyle.Bottom;
+
+            Button btnRemove = new Button();
+            btnRemove.Text = "Xóa mục";
+            btnRemove.Width = 80;
+            btnRemove.Click += BtnRemove_Click;
+            orderBtnPanel.Controls.Add(btnRemove);
+
+            Button btnCancelOrder = new Button();
+            btnCancelOrder.Text = "Hủy Order";
+            btnCancelOrder.Width = 80;
+            btnCancelOrder.Left = 90;
+            btnCancelOrder.Click += BtnCancelOrder_Click;
+            orderBtnPanel.Controls.Add(btnCancelOrder);
+
+            Button btnCheckout = new Button();
+            btnCheckout.Text = "Thanh toán";
+            btnCheckout.Width = 80;
+            btnCheckout.Left = 180;
+            btnCheckout.Click += BtnCheckout_Click;
+            orderBtnPanel.Controls.Add(btnCheckout);
+
+            Label lblTotal = new Label();
+            lblTotal.Name = "lblTotal";
+            lblTotal.Text = "Tổng tiền: 0";
+            lblTotal.Left = 280;
+            lblTotal.Top = 15;
+            lblTotal.Width = 200;
+            lblTotal.Font = new System.Drawing.Font("Arial", 12, System.Drawing.FontStyle.Bold);
+            orderBtnPanel.Controls.Add(lblTotal);
+
+            orderPanel.Controls.Add(orderBtnPanel);
+            orderPanel.Controls.Add(dgvOrder);
+            centerPanel.Controls.Add(orderPanel);
+
+            mainPanel.Controls.Add(centerPanel);
+            this.Controls.Add(mainPanel);
+        }
+
+        private void LoadTables()
+        {
+            try
+            {
+                var tables = _banBLL.GetAllBan();
+                ListBox lstTables = this.Controls[0].Controls["lstTables"] as ListBox;
+                if (lstTables != null)
+                {
+                    foreach (var table in tables)
+                    {
+                        lstTables.Items.Add(new { Text = $"{table.TenBan} ({table.TrangThai})", Value = table.MaBan });
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi khi tải bàn: " + ex.Message);
+            }
+        }
+
+        private void LoadDrinks()
+        {
+            try
+            {
+                var drinks = _doUongBLL.GetAllDoUong();
+                DataGridView dgv = this.Controls[0].Controls[1].Controls["dgvDrinks"] as DataGridView;
+                if (dgv != null)
+                {
+                    dgv.DataSource = drinks;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi khi tải đồ uống: " + ex.Message);
+            }
+        }
+
+        private void LstTables_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            ListBox lstTables = sender as ListBox;
+            if (lstTables.SelectedIndex >= 0)
+            {
+                dynamic selectedTable = lstTables.SelectedItem;
+                int maBan = selectedTable.Value;
+                CreateNewOrder(maBan);
+            }
+        }
+
+        private void CreateNewOrder(int maBan)
+        {
+            try
+            {
+                _currentHoaDonId = _hoaDonBLL.CreateHoaDon(maBan);
+                MessageBox.Show("Tạo order mới cho bàn thành công");
+                ClearOrderDetails();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi khi tạo order: " + ex.Message);
+            }
+        }
+
+        private void BtnAddToOrder_Click(object sender, EventArgs e)
+        {
+            if (_currentHoaDonId <= 0)
+            {
+                MessageBox.Show("Vui lòng chọn một bàn trước");
+                return;
+            }
+
+            DataGridView dgvDrinks = this.Controls[0].Controls[1].Controls["dgvDrinks"] as DataGridView;
+            if (dgvDrinks.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Vui lòng chọn một đồ uống");
+                return;
+            }
+
+            try
+            {
+                int maDoUong = (int)dgvDrinks.SelectedRows[0].Cells["MaDoUong"].Value;
+                NumericUpDown numQuantity = this.Controls[0].Controls[1].Controls[0].Controls["numQuantity"] as NumericUpDown;
+                int quantity = (int)numQuantity.Value;
+
+                _hoaDonBLL.AddOrderItem(_currentHoaDonId, maDoUong, quantity);
+                MessageBox.Show("Thêm vào order thành công");
+                RefreshOrderDetails();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi: " + ex.Message);
+            }
+        }
+
+        private void RefreshOrderDetails()
+        {
+            try
+            {
+                var chiTietBLL = new ChiTietHoaDonBLL();
+                var details = chiTietBLL.GetChiTietByHoaDon(_currentHoaDonId);
+                DataGridView dgvOrder = this.Controls[0].Controls[1].Controls[1].Controls["dgvOrder"] as DataGridView;
+                dgvOrder.DataSource = details;
+
+                decimal total = _hoaDonBLL.GetTotalAmount(_currentHoaDonId);
+                Label lblTotal = this.Controls[0].Controls[1].Controls[1].Controls[0].Controls["lblTotal"] as Label;
+                lblTotal.Text = $"Tổng tiền: {total:C}";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi: " + ex.Message);
+            }
+        }
+
+        private void ClearOrderDetails()
+        {
+            DataGridView dgvOrder = this.Controls[0].Controls[1].Controls[1].Controls["dgvOrder"] as DataGridView;
+            dgvOrder.DataSource = null;
+            Label lblTotal = this.Controls[0].Controls[1].Controls[1].Controls[0].Controls["lblTotal"] as Label;
+            lblTotal.Text = "Tổng tiền: 0";
+        }
+
+        private void BtnRemove_Click(object sender, EventArgs e)
+        {
+            DataGridView dgvOrder = this.Controls[0].Controls[1].Controls[1].Controls["dgvOrder"] as DataGridView;
+            if (dgvOrder.SelectedRows.Count > 0)
+            {
+                int maDoUong = (int)dgvOrder.SelectedRows[0].Cells["MaDoUong"].Value;
+                var chiTietBLL = new ChiTietHoaDonBLL();
+                chiTietBLL.DeleteChiTietHoaDon(_currentHoaDonId, maDoUong);
+                MessageBox.Show("Xóa mục thành công");
+                RefreshOrderDetails();
+            }
+        }
+
+        private void BtnCancelOrder_Click(object sender, EventArgs e)
+        {
+            if (_currentHoaDonId > 0)
+            {
+                if (MessageBox.Show("Bạn có chắc chắn muốn hủy order này?", "Xác nhận", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                {
+                    try
+                    {
+                        _hoaDonBLL.DeleteHoaDon(_currentHoaDonId);
+                        MessageBox.Show("Hủy order thành công");
+                        _currentHoaDonId = -1;
+                        ClearOrderDetails();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Lỗi: " + ex.Message);
+                    }
+                }
+            }
+        }
+
+        private void BtnCheckout_Click(object sender, EventArgs e)
+        {
+            if (_currentHoaDonId > 0)
+            {
+                try
+                {
+                    _hoaDonBLL.PaymentHoaDon(_currentHoaDonId);
+                    MessageBox.Show("Thanh toán thành công");
+                    _currentHoaDonId = -1;
+                    ClearOrderDetails();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Lỗi: " + ex.Message);
+                }
+            }
+        }
+
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.Name = "SalesForm";
+            this.ResumeLayout(false);
+        }
+    }
+}

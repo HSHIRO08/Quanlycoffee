@@ -1,0 +1,135 @@
+﻿using System;
+using System.Windows.Forms;
+using QuanLyQuanCafe.BusinessLogic;
+using QuanLyQuanCafe.Models;
+
+namespace QuanLyQuanCafe
+{
+    public partial class BanDialog : Form
+    {
+        private Ban _ban;
+        private BanBLL _banBLL;
+
+        public BanDialog(Ban ban = null)
+        {
+            InitializeComponent();
+            _ban = ban;
+            _banBLL = new BanBLL();
+            this.StartPosition = FormStartPosition.CenterParent;
+            this.Size = new System.Drawing.Size(400, 200);
+            this.Text = ban == null ? "Thêm Bàn mới" : "Sửa Bàn";
+        }
+
+        private void BanDialog_Load(object sender, EventArgs e)
+        {
+            SetupUI();
+            if (_ban != null)
+            {
+                LoadData();
+            }
+        }
+
+        private void SetupUI()
+        {
+            // Table name
+            Label lblName = new Label();
+            lblName.Text = "Tên bàn:";
+            lblName.Left = 20;
+            lblName.Top = 20;
+            lblName.Width = 100;
+            this.Controls.Add(lblName);
+
+            TextBox txtName = new TextBox();
+            txtName.Name = "txtName";
+            txtName.Left = 120;
+            txtName.Top = 20;
+            txtName.Width = 200;
+            this.Controls.Add(txtName);
+
+            // Status
+            Label lblStatus = new Label();
+            lblStatus.Text = "Trạng thái:";
+            lblStatus.Left = 20;
+            lblStatus.Top = 60;
+            lblStatus.Width = 100;
+            this.Controls.Add(lblStatus);
+
+            ComboBox cbbStatus = new ComboBox();
+            cbbStatus.Name = "cbbStatus";
+            cbbStatus.Left = 120;
+            cbbStatus.Top = 60;
+            cbbStatus.Width = 200;
+            cbbStatus.Items.AddRange(new string[] { "Trống", "Có khách" });
+            cbbStatus.DropDownStyle = ComboBoxStyle.DropDownList;
+            this.Controls.Add(cbbStatus);
+
+            // Buttons
+            Button btnSave = new Button();
+            btnSave.Text = "Lưu";
+            btnSave.Left = 120;
+            btnSave.Top = 110;
+            btnSave.Width = 80;
+            btnSave.Click += BtnSave_Click;
+            this.Controls.Add(btnSave);
+
+            Button btnCancel = new Button();
+            btnCancel.Text = "Hủy";
+            btnCancel.Left = 210;
+            btnCancel.Top = 110;
+            btnCancel.Width = 80;
+            btnCancel.DialogResult = DialogResult.Cancel;
+            this.Controls.Add(btnCancel);
+        }
+
+        private void LoadData()
+        {
+            TextBox txtName = this.Controls["txtName"] as TextBox;
+            ComboBox cbbStatus = this.Controls["cbbStatus"] as ComboBox;
+            txtName.Text = _ban.TenBan;
+            cbbStatus.SelectedItem = _ban.TrangThai;
+        }
+
+        private void BtnSave_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                TextBox txtName = this.Controls["txtName"] as TextBox;
+                ComboBox cbbStatus = this.Controls["cbbStatus"] as ComboBox;
+
+                if (string.IsNullOrWhiteSpace(txtName.Text))
+                {
+                    MessageBox.Show("Vui lòng nhập tên bàn");
+                    return;
+                }
+
+                if (_ban == null)
+                {
+                    Ban newBan = new Ban(0, txtName.Text, cbbStatus.SelectedItem.ToString());
+                    _banBLL.AddBan(newBan);
+                    MessageBox.Show("Thêm bàn thành công");
+                }
+                else
+                {
+                    _ban.TenBan = txtName.Text;
+                    _ban.TrangThai = cbbStatus.SelectedItem.ToString();
+                    _banBLL.UpdateBan(_ban);
+                    MessageBox.Show("Cập nhật bàn thành công");
+                }
+
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi: " + ex.Message);
+            }
+        }
+
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.Name = "BanDialog";
+            this.ResumeLayout(false);
+        }
+    }
+}

@@ -1,0 +1,224 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Windows.Forms;
+using QuanLyQuanCafe.BusinessLogic;
+using QuanLyQuanCafe.Models;
+
+namespace QuanLyQuanCafe
+{
+    public partial class UC_DoUongManager : UserControl
+    {
+        private DoUongBLL _doUongBLL;
+        private DanhMucBLL _danhMucBLL;
+        private List<DoUong> _doUongList;
+
+        public UC_DoUongManager()
+        {
+            InitializeComponent();
+            _doUongBLL = new DoUongBLL();
+            _danhMucBLL = new DanhMucBLL();
+            _doUongList = new List<DoUong>();
+        }
+
+        private void UC_DoUongManager_Load(object sender, EventArgs e)
+        {
+            SetupUI();
+            LoadData();
+        }
+
+        private void SetupUI()
+        {
+            // Panel for buttons and search
+            Panel topPanel = new Panel();
+            topPanel.Height = 50;
+            topPanel.Dock = DockStyle.Top;
+
+            // Search by category
+            Label lblCategory = new Label();
+            lblCategory.Text = "Danh mục:";
+            lblCategory.Left = 10;
+            lblCategory.Top = 5;
+            lblCategory.Width = 70;
+            topPanel.Controls.Add(lblCategory);
+
+            ComboBox cbbCategory = new ComboBox();
+            cbbCategory.Name = "cbbCategory";
+            cbbCategory.Left = 80;
+            cbbCategory.Top = 5;
+            cbbCategory.Width = 150;
+            cbbCategory.DropDownStyle = ComboBoxStyle.DropDownList;
+            LoadCategoryCombo(cbbCategory);
+            cbbCategory.SelectedIndexChanged += CbbCategory_SelectedIndexChanged;
+            topPanel.Controls.Add(cbbCategory);
+
+            // Buttons
+            Button btnAdd = new Button();
+            btnAdd.Text = "Thêm";
+            btnAdd.Width = 80;
+            btnAdd.Left = 250;
+            btnAdd.Top = 5;
+            btnAdd.Click += BtnAdd_Click;
+            topPanel.Controls.Add(btnAdd);
+
+            Button btnEdit = new Button();
+            btnEdit.Text = "Sửa";
+            btnEdit.Width = 80;
+            btnEdit.Left = 340;
+            btnEdit.Top = 5;
+            btnEdit.Click += BtnEdit_Click;
+            topPanel.Controls.Add(btnEdit);
+
+            Button btnDelete = new Button();
+            btnDelete.Text = "Xóa";
+            btnDelete.Width = 80;
+            btnDelete.Left = 430;
+            btnDelete.Top = 5;
+            btnDelete.Click += BtnDelete_Click;
+            topPanel.Controls.Add(btnDelete);
+
+            Button btnRefresh = new Button();
+            btnRefresh.Text = "Làm mới";
+            btnRefresh.Width = 80;
+            btnRefresh.Left = 520;
+            btnRefresh.Top = 5;
+            btnRefresh.Click += BtnRefresh_Click;
+            topPanel.Controls.Add(btnRefresh);
+
+            this.Controls.Add(topPanel);
+
+            // DataGridView
+            DataGridView dgv = new DataGridView();
+            dgv.Name = "dgvDoUong";
+            dgv.Dock = DockStyle.Fill;
+            dgv.AutoGenerateColumns = false;
+            dgv.AllowUserToAddRows = false;
+            dgv.ReadOnly = true;
+            dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgv.Columns.Add("MaDoUong", "Mã Đồ uống");
+            dgv.Columns.Add("TenDoUong", "Tên Đồ uống");
+            dgv.Columns.Add("DonGia", "Đơn giá");
+            dgv.Columns.Add("MaDM", "Danh mục");
+            this.Controls.Add(dgv);
+        }
+
+        private void LoadCategoryCombo(ComboBox cmb)
+        {
+            try
+            {
+                var categories = _danhMucBLL.GetAllDanhMuc();
+                cmb.DataSource = categories;
+                cmb.DisplayMember = "TenDM";
+                cmb.ValueMember = "MaDM";
+                cmb.Items.Insert(0, new DanhMuc() { MaDM = 0, TenDM = "Tất cả" });
+                cmb.SelectedIndex = 0;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi khi tải danh mục: " + ex.Message);
+            }
+        }
+
+        private void LoadData()
+        {
+            try
+            {
+                _doUongList = _doUongBLL.GetAllDoUong();
+                DataGridView dgv = this.Controls["dgvDoUong"] as DataGridView;
+                if (dgv != null)
+                {
+                    dgv.DataSource = _doUongList;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi khi tải dữ liệu: " + ex.Message);
+            }
+        }
+
+        private void CbbCategory_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            ComboBox cmb = sender as ComboBox;
+            if (cmb.SelectedValue is int maDM && maDM > 0)
+            {
+                try
+                {
+                    var list = _doUongBLL.GetDoUongByCategory(maDM);
+                    DataGridView dgv = this.Controls["dgvDoUong"] as DataGridView;
+                    dgv.DataSource = list;
+                }
+                catch { }
+            }
+            else
+            {
+                LoadData();
+            }
+        }
+
+        private void BtnAdd_Click(object sender, EventArgs e)
+        {
+            DoUongDialog dialog = new DoUongDialog();
+            if (dialog.ShowDialog() == DialogResult.OK)
+            {
+                LoadData();
+            }
+        }
+
+        private void BtnEdit_Click(object sender, EventArgs e)
+        {
+            DataGridView dgv = this.Controls["dgvDoUong"] as DataGridView;
+            if (dgv.SelectedRows.Count > 0)
+            {
+                int maDoUong = (int)dgv.SelectedRows[0].Cells["MaDoUong"].Value;
+                DoUong doUong = _doUongBLL.GetDoUongById(maDoUong);
+                DoUongDialog dialog = new DoUongDialog(doUong);
+                if (dialog.ShowDialog() == DialogResult.OK)
+                {
+                    LoadData();
+                }
+            }
+            else
+            {
+                MessageBox.Show("Vui lòng chọn một đồ uống để sửa");
+            }
+        }
+
+        private void BtnDelete_Click(object sender, EventArgs e)
+        {
+            DataGridView dgv = this.Controls["dgvDoUong"] as DataGridView;
+            if (dgv.SelectedRows.Count > 0)
+            {
+                int maDoUong = (int)dgv.SelectedRows[0].Cells["MaDoUong"].Value;
+                if (MessageBox.Show("Bạn có chắc chắn muốn xóa đồ uống này?", "Xác nhận", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                {
+                    try
+                    {
+                        _doUongBLL.DeleteDoUong(maDoUong);
+                        MessageBox.Show("Xóa đồ uống thành công");
+                        LoadData();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Lỗi khi xóa: " + ex.Message);
+                    }
+                }
+            }
+            else
+            {
+                MessageBox.Show("Vui lòng chọn một đồ uống để xóa");
+            }
+        }
+
+        private void BtnRefresh_Click(object sender, EventArgs e)
+        {
+            LoadData();
+        }
+
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.Name = "UC_DoUongManager";
+            this.Size = new System.Drawing.Size(800, 600);
+            this.ResumeLayout(false);
+        }
+    }
+}

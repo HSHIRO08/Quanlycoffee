@@ -1,0 +1,79 @@
+﻿using System;
+using System.Windows.Forms;
+
+namespace QuanLyQuanCafe
+{
+    public partial class AdminForm : Form
+    {
+        private string _managerType;
+
+        public AdminForm(string managerType = "Ban")
+        {
+            InitializeComponent();
+            _managerType = managerType;
+            this.Text = "Quản lý " + GetManagerTitle();
+            this.StartPosition = FormStartPosition.CenterScreen;
+            this.Size = new System.Drawing.Size(900, 600);
+        }
+
+        private void AdminForm_Load(object sender, EventArgs e)
+        {
+            LoadManager(_managerType);
+        }
+
+        private void LoadManager(string managerType)
+        {
+            // Clear existing controls
+            this.Controls.Clear();
+
+            Control manager = null;
+
+            switch (managerType)
+            {
+                case "Ban":
+                    manager = new UC_BanManager();
+                    break;
+                case "DanhMuc":
+                    manager = new UC_DanhMucManager();
+                    break;
+                case "DoUong":
+                    manager = new UC_DoUongManager();
+                    break;
+                case "HoaDon":
+                    manager = new UC_HoaDonManager();
+                    break;
+                default:
+                    Label label = new Label();
+                    label.Text = "Chức năng không được hỗ trợ";
+                    label.Dock = DockStyle.Fill;
+                    manager = label;
+                    break;
+            }
+
+            if (manager != null)
+            {
+                manager.Dock = DockStyle.Fill;
+                this.Controls.Add(manager);
+            }
+        }
+
+        private string GetManagerTitle()
+        {
+            switch (_managerType)
+            {
+                case "Ban": return "Bàn";
+                case "DanhMuc": return "Danh mục";
+                case "DoUong": return "Đồ uống";
+                case "HoaDon": return "Hóa đơn";
+                default: return _managerType;
+            }
+        }
+
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.Name = "AdminForm";
+            this.ResumeLayout(false);
+        }
+    }
+}

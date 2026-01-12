@@ -1,0 +1,177 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Windows.Forms;
+using QuanLyQuanCafe.BusinessLogic;
+using QuanLyQuanCafe.Models;
+
+namespace QuanLyQuanCafe
+{
+    public partial class UC_HoaDonManager : UserControl
+    {
+        private HoaDonBLL _hoaDonBLL;
+        private ChiTietHoaDonBLL _chiTietBLL;
+        private List<HoaDon> _hoaDonList;
+
+        public UC_HoaDonManager()
+        {
+            InitializeComponent();
+            _hoaDonBLL = new HoaDonBLL();
+            _chiTietBLL = new ChiTietHoaDonBLL();
+            _hoaDonList = new List<HoaDon>();
+        }
+
+        private void UC_HoaDonManager_Load(object sender, EventArgs e)
+        {
+            SetupUI();
+            LoadData();
+        }
+
+        private void SetupUI()
+        {
+            // Panel for buttons
+            Panel btnPanel = new Panel();
+            btnPanel.Height = 40;
+            btnPanel.Dock = DockStyle.Top;
+
+            Button btnRefresh = new Button();
+            btnRefresh.Text = "Làm mới";
+            btnRefresh.Width = 100;
+            btnRefresh.Click += BtnRefresh_Click;
+            btnPanel.Controls.Add(btnRefresh);
+
+            Button btnDetails = new Button();
+            btnDetails.Text = "Chi tiết";
+            btnDetails.Width = 100;
+            btnDetails.Left = 110;
+            btnDetails.Click += BtnDetails_Click;
+            btnPanel.Controls.Add(btnDetails);
+
+            Button btnPayment = new Button();
+            btnPayment.Text = "Thanh toán";
+            btnPayment.Width = 100;
+            btnPayment.Left = 220;
+            btnPayment.Click += BtnPayment_Click;
+            btnPanel.Controls.Add(btnPayment);
+
+            Button btnDelete = new Button();
+            btnDelete.Text = "Xóa";
+            btnDelete.Width = 100;
+            btnDelete.Left = 330;
+            btnDelete.Click += BtnDelete_Click;
+            btnPanel.Controls.Add(btnDelete);
+
+            this.Controls.Add(btnPanel);
+
+            // DataGridView
+            DataGridView dgv = new DataGridView();
+            dgv.Name = "dgvHoaDon";
+            dgv.Dock = DockStyle.Fill;
+            dgv.AutoGenerateColumns = false;
+            dgv.AllowUserToAddRows = false;
+            dgv.ReadOnly = true;
+            dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgv.Columns.Add("MaHD", "Mã HĐ");
+            dgv.Columns.Add("MaBan", "Mã Bàn");
+            dgv.Columns.Add("NgayLap", "Ngày lập");
+            dgv.Columns.Add("TrangThaiThanhToan", "Trạng thái");
+            this.Controls.Add(dgv);
+        }
+
+        private void LoadData()
+        {
+            try
+            {
+                _hoaDonList = _hoaDonBLL.GetAllHoaDon();
+                DataGridView dgv = this.Controls["dgvHoaDon"] as DataGridView;
+                if (dgv != null)
+                {
+                    dgv.DataSource = _hoaDonList;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi khi tải dữ liệu: " + ex.Message);
+            }
+        }
+
+        private void BtnDetails_Click(object sender, EventArgs e)
+        {
+            DataGridView dgv = this.Controls["dgvHoaDon"] as DataGridView;
+            if (dgv.SelectedRows.Count > 0)
+            {
+                int maHD = (int)dgv.SelectedRows[0].Cells["MaHD"].Value;
+                HoaDonDetailsForm form = new HoaDonDetailsForm(maHD);
+                form.ShowDialog();
+            }
+            else
+            {
+                MessageBox.Show("Vui lòng chọn một hóa đơn");
+            }
+        }
+
+        private void BtnPayment_Click(object sender, EventArgs e)
+        {
+            DataGridView dgv = this.Controls["dgvHoaDon"] as DataGridView;
+            if (dgv.SelectedRows.Count > 0)
+            {
+                int maHD = (int)dgv.SelectedRows[0].Cells["MaHD"].Value;
+                if (MessageBox.Show("Bạn có chắc chắn muốn thanh toán hóa đơn này?", "Xác nhận", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                {
+                    try
+                    {
+                        _hoaDonBLL.PaymentHoaDon(maHD);
+                        MessageBox.Show("Thanh toán thành công");
+                        LoadData();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Lỗi khi thanh toán: " + ex.Message);
+                    }
+                }
+            }
+            else
+            {
+                MessageBox.Show("Vui lòng chọn một hóa đơn");
+            }
+        }
+
+        private void BtnDelete_Click(object sender, EventArgs e)
+        {
+            DataGridView dgv = this.Controls["dgvHoaDon"] as DataGridView;
+            if (dgv.SelectedRows.Count > 0)
+            {
+                int maHD = (int)dgv.SelectedRows[0].Cells["MaHD"].Value;
+                if (MessageBox.Show("Bạn có chắc chắn muốn xóa hóa đơn này?", "Xác nhận", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                {
+                    try
+                    {
+                        _hoaDonBLL.DeleteHoaDon(maHD);
+                        MessageBox.Show("Xóa hóa đơn thành công");
+                        LoadData();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Lỗi khi xóa: " + ex.Message);
+                    }
+                }
+            }
+            else
+            {
+                MessageBox.Show("Vui lòng chọn một hóa đơn");
+            }
+        }
+
+        private void BtnRefresh_Click(object sender, EventArgs e)
+        {
+            LoadData();
+        }
+
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.Name = "UC_HoaDonManager";
+            this.Size = new System.Drawing.Size(800, 600);
+            this.ResumeLayout(false);
+        }
+    }
+}

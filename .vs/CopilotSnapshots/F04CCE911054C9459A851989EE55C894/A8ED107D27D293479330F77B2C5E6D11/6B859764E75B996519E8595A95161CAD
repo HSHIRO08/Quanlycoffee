@@ -1,0 +1,175 @@
+﻿using System;
+using System.Windows.Forms;
+using QuanLyQuanCafe.BusinessLogic;
+using QuanLyQuanCafe.Models;
+
+namespace QuanLyQuanCafe
+{
+    public partial class DoUongDialog : Form
+    {
+        private DoUong _doUong;
+        private DoUongBLL _doUongBLL;
+        private DanhMucBLL _danhMucBLL;
+
+        public DoUongDialog(DoUong doUong = null)
+        {
+            InitializeComponent();
+            _doUong = doUong;
+            _doUongBLL = new DoUongBLL();
+            _danhMucBLL = new DanhMucBLL();
+            this.StartPosition = FormStartPosition.CenterParent;
+            this.Size = new System.Drawing.Size(400, 200);
+            this.Text = doUong == null ? "Thêm Đồ uống mới" : "Sửa Đồ uống";
+        }
+
+        private void DoUongDialog_Load(object sender, EventArgs e)
+        {
+            SetupUI();
+            if (_doUong != null)
+            {
+                LoadData();
+            }
+        }
+
+        private void SetupUI()
+        {
+            // Drink name
+            Label lblName = new Label();
+            lblName.Text = "Tên đồ uống:";
+            lblName.Left = 20;
+            lblName.Top = 20;
+            lblName.Width = 100;
+            this.Controls.Add(lblName);
+
+            TextBox txtName = new TextBox();
+            txtName.Name = "txtName";
+            txtName.Left = 120;
+            txtName.Top = 20;
+            txtName.Width = 200;
+            this.Controls.Add(txtName);
+
+            // Price
+            Label lblPrice = new Label();
+            lblPrice.Text = "Đơn giá:";
+            lblPrice.Left = 20;
+            lblPrice.Top = 60;
+            lblPrice.Width = 100;
+            this.Controls.Add(lblPrice);
+
+            TextBox txtPrice = new TextBox();
+            txtPrice.Name = "txtPrice";
+            txtPrice.Left = 120;
+            txtPrice.Top = 60;
+            txtPrice.Width = 200;
+            this.Controls.Add(txtPrice);
+
+            // Category
+            Label lblCategory = new Label();
+            lblCategory.Text = "Danh mục:";
+            lblCategory.Left = 20;
+            lblCategory.Top = 100;
+            lblCategory.Width = 100;
+            this.Controls.Add(lblCategory);
+
+            ComboBox cbbCategory = new ComboBox();
+            cbbCategory.Name = "cbbCategory";
+            cbbCategory.Left = 120;
+            cbbCategory.Top = 100;
+            cbbCategory.Width = 200;
+            cbbCategory.DropDownStyle = ComboBoxStyle.DropDownList;
+            LoadCategories(cbbCategory);
+            this.Controls.Add(cbbCategory);
+
+            // Buttons
+            Button btnSave = new Button();
+            btnSave.Text = "Lưu";
+            btnSave.Left = 120;
+            btnSave.Top = 140;
+            btnSave.Width = 80;
+            btnSave.Click += BtnSave_Click;
+            this.Controls.Add(btnSave);
+
+            Button btnCancel = new Button();
+            btnCancel.Text = "Hủy";
+            btnCancel.Left = 210;
+            btnCancel.Top = 140;
+            btnCancel.Width = 80;
+            btnCancel.DialogResult = DialogResult.Cancel;
+            this.Controls.Add(btnCancel);
+        }
+
+        private void LoadCategories(ComboBox cmb)
+        {
+            try
+            {
+                var categories = _danhMucBLL.GetAllDanhMuc();
+                cmb.DataSource = categories;
+                cmb.DisplayMember = "TenDM";
+                cmb.ValueMember = "MaDM";
+            }
+            catch { }
+        }
+
+        private void LoadData()
+        {
+            TextBox txtName = this.Controls["txtName"] as TextBox;
+            TextBox txtPrice = this.Controls["txtPrice"] as TextBox;
+            ComboBox cbbCategory = this.Controls["cbbCategory"] as ComboBox;
+
+            txtName.Text = _doUong.TenDoUong;
+            txtPrice.Text = _doUong.DonGia.ToString();
+            cbbCategory.SelectedValue = _doUong.MaDM;
+        }
+
+        private void BtnSave_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                TextBox txtName = this.Controls["txtName"] as TextBox;
+                TextBox txtPrice = this.Controls["txtPrice"] as TextBox;
+                ComboBox cbbCategory = this.Controls["cbbCategory"] as ComboBox;
+
+                if (string.IsNullOrWhiteSpace(txtName.Text))
+                {
+                    MessageBox.Show("Vui lòng nhập tên đồ uống");
+                    return;
+                }
+
+                if (!decimal.TryParse(txtPrice.Text, out decimal price) || price <= 0)
+                {
+                    MessageBox.Show("Vui lòng nhập giá hợp lệ");
+                    return;
+                }
+
+                if (_doUong == null)
+                {
+                    DoUong newDrink = new DoUong(0, txtName.Text, price, (int)cbbCategory.SelectedValue);
+                    _doUongBLL.AddDoUong(newDrink);
+                    MessageBox.Show("Thêm đồ uống thành công");
+                }
+                else
+                {
+                    _doUong.TenDoUong = txtName.Text;
+                    _doUong.DonGia = price;
+                    _doUong.MaDM = (int)cbbCategory.SelectedValue;
+                    _doUongBLL.UpdateDoUong(_doUong);
+                    MessageBox.Show("Cập nhật đồ uống thành công");
+                }
+
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi: " + ex.Message);
+            }
+        }
+
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.Name = "DoUongDialog";
+            this.ResumeLayout(false);
+        }
+    }
+}

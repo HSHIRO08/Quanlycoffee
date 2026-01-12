@@ -1,0 +1,14 @@
+C:\Users\mainh\source\repos\QuanLyQuanCafe\obj\Debug\QuanLyQuanCafe.csproj.AssemblyReference.cache
+C:\Users\mainh\source\repos\QuanLyQuanCafe\obj\Debug\QuanLyQuanCafe.Properties.Resources.resources
+C:\Users\mainh\source\repos\QuanLyQuanCafe\obj\Debug\QuanLyQuanCafe.csproj.GenerateResource.cache
+C:\Users\mainh\source\repos\QuanLyQuanCafe\obj\Debug\QuanLyQuanCafe.csproj.CoreCompileInputs.cache
+C:\Users\mainh\source\repos\QuanLyQuanCafe\obj\Debug\QuanLyQuanCafe.LoginForm.resources
+C:\Users\mainh\source\repos\QuanLyQuanCafe\bin\Debug\QuanLyQuanCafe.exe.config
+C:\Users\mainh\source\repos\QuanLyQuanCafe\bin\Debug\QuanLyQuanCafe.exe
+C:\Users\mainh\source\repos\QuanLyQuanCafe\bin\Debug\QuanLyQuanCafe.pdb
+C:\Users\mainh\source\repos\QuanLyQuanCafe\obj\Debug\QuanLyQuanCafe.exe
+C:\Users\mainh\source\repos\QuanLyQuanCafe\obj\Debug\QuanLyQuanCafe.pdb
+C:\Users\mainh\source\repos\QuanLyQuanCafe\obj\Debug\QuanLyQuanCafe.exe.config
+C:\Users\mainh\source\repos\QuanLyQuanCafe\obj\Debug\QuanLyQuanCafe.SalesForm.resources
+C:\Users\mainh\source\repos\QuanLyQuanCafe\obj\Debug\QuanLyQuanCafe.AdminForm.resources
+C:\Users\mainh\source\repos\QuanLyQuanCafe\obj\Debug\QuanLyQuanCafe.MainForm.resources

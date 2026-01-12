@@ -1,0 +1,146 @@
+﻿using System;
+using System.Windows.Forms;
+
+namespace QuanLyQuanCafe
+{
+    public partial class MainForm : Form
+    {
+        private string _userRole;
+
+        public MainForm(string userRole = "User")
+        {
+            InitializeComponent();
+            _userRole = userRole;
+            this.Text = "Quản lý Quán Cafe - " + userRole;
+            this.StartPosition = FormStartPosition.CenterScreen;
+            this.WindowState = FormWindowState.Maximized;
+        }
+
+        private void MainForm_Load(object sender, EventArgs e)
+        {
+            SetupMenuBar();
+            LoadDashboard();
+        }
+
+        private void SetupMenuBar()
+        {
+            MenuStrip menuStrip = new MenuStrip();
+
+            // File menu
+            ToolStripMenuItem fileMenu = new ToolStripMenuItem("Tệp");
+            fileMenu.DropDownItems.Add("Đăng xuất", null, LogoutClick);
+            fileMenu.DropDownItems.Add("Thoát", null, ExitClick);
+            menuStrip.Items.Add(fileMenu);
+
+            // Admin menu
+            if (_userRole == "Admin")
+            {
+                ToolStripMenuItem adminMenu = new ToolStripMenuItem("Quản lý");
+                adminMenu.DropDownItems.Add("Quản lý Bàn", null, OpenBanManager);
+                adminMenu.DropDownItems.Add("Quản lý Danh mục", null, OpenDanhMucManager);
+                adminMenu.DropDownItems.Add("Quản lý Đồ uống", null, OpenDoUongManager);
+                adminMenu.DropDownItems.Add("Quản lý Hóa đơn", null, OpenHoaDonManager);
+                menuStrip.Items.Add(adminMenu);
+            }
+
+            // User menu (for sales staff)
+            if (_userRole == "User")
+            {
+                ToolStripMenuItem userMenu = new ToolStripMenuItem("Bán hàng");
+                userMenu.DropDownItems.Add("Tạo Order mới", null, OpenSalesForm);
+                userMenu.DropDownItems.Add("Xem Orders", null, OpenOrderList);
+                menuStrip.Items.Add(userMenu);
+            }
+
+            // Help menu
+            ToolStripMenuItem helpMenu = new ToolStripMenuItem("Trợ giúp");
+            helpMenu.DropDownItems.Add("Về chương trình", null, ShowAbout);
+            menuStrip.Items.Add(helpMenu);
+
+            this.MainMenuStrip = menuStrip;
+            this.Controls.Add(menuStrip);
+        }
+
+        private void LoadDashboard()
+        {
+            // Clear existing controls
+            this.Controls.Clear();
+            this.Controls.Add(this.MainMenuStrip);
+
+            Label titleLabel = new Label();
+            titleLabel.Text = "Chào mừng đến với Hệ thống Quản lý Quán Cafe";
+            titleLabel.Font = new System.Drawing.Font("Arial", 18, System.Drawing.FontStyle.Bold);
+            titleLabel.Dock = DockStyle.Top;
+            titleLabel.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            titleLabel.Height = 60;
+            this.Controls.Add(titleLabel);
+        }
+
+        private void OpenBanManager(object sender, EventArgs e)
+        {
+            AdminForm adminForm = new AdminForm("Ban");
+            adminForm.MdiParent = this;
+            adminForm.Show();
+        }
+
+        private void OpenDanhMucManager(object sender, EventArgs e)
+        {
+            AdminForm adminForm = new AdminForm("DanhMuc");
+            adminForm.MdiParent = this;
+            adminForm.Show();
+        }
+
+        private void OpenDoUongManager(object sender, EventArgs e)
+        {
+            AdminForm adminForm = new AdminForm("DoUong");
+            adminForm.MdiParent = this;
+            adminForm.Show();
+        }
+
+        private void OpenHoaDonManager(object sender, EventArgs e)
+        {
+            AdminForm adminForm = new AdminForm("HoaDon");
+            adminForm.MdiParent = this;
+            adminForm.Show();
+        }
+
+        private void OpenSalesForm(object sender, EventArgs e)
+        {
+            SalesForm salesForm = new SalesForm();
+            salesForm.MdiParent = this;
+            salesForm.Show();
+        }
+
+        private void OpenOrderList(object sender, EventArgs e)
+        {
+            AdminForm adminForm = new AdminForm("HoaDon");
+            adminForm.MdiParent = this;
+            adminForm.Show();
+        }
+
+        private void LogoutClick(object sender, EventArgs e)
+        {
+            this.Close();
+            LoginForm loginForm = new LoginForm();
+            loginForm.Show();
+        }
+
+        private void ExitClick(object sender, EventArgs e)
+        {
+            Application.Exit();
+        }
+
+        private void ShowAbout(object sender, EventArgs e)
+        {
+            MessageBox.Show("Hệ thống Quản lý Quán Cafe v1.0\n\nThiết kế với kiến trúc 3 lớp", "Về chương trình");
+        }
+
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.ClientSize = new System.Drawing.Size(800, 600);
+            this.Name = "MainForm";
+            this.ResumeLayout(false);
+        }
+    }
+}

@@ -1,0 +1,160 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Windows.Forms;
+using QuanLyQuanCafe.BusinessLogic;
+using QuanLyQuanCafe.Models;
+
+namespace QuanLyQuanCafe
+{
+    public partial class UC_DanhMucManager : UserControl
+    {
+        private DanhMucBLL _danhMucBLL;
+        private List<DanhMuc> _danhMucList;
+
+        public UC_DanhMucManager()
+        {
+            InitializeComponent();
+            _danhMucBLL = new DanhMucBLL();
+            _danhMucList = new List<DanhMuc>();
+        }
+
+        private void UC_DanhMucManager_Load(object sender, EventArgs e)
+        {
+            SetupUI();
+            LoadData();
+        }
+
+        private void SetupUI()
+        {
+            // Panel for buttons
+            Panel btnPanel = new Panel();
+            btnPanel.Height = 40;
+            btnPanel.Dock = DockStyle.Top;
+
+            Button btnAdd = new Button();
+            btnAdd.Text = "Thêm Danh mục";
+            btnAdd.Width = 100;
+            btnAdd.Click += BtnAdd_Click;
+            btnPanel.Controls.Add(btnAdd);
+
+            Button btnEdit = new Button();
+            btnEdit.Text = "Sửa";
+            btnEdit.Width = 100;
+            btnEdit.Left = 110;
+            btnEdit.Click += BtnEdit_Click;
+            btnPanel.Controls.Add(btnEdit);
+
+            Button btnDelete = new Button();
+            btnDelete.Text = "Xóa";
+            btnDelete.Width = 100;
+            btnDelete.Left = 220;
+            btnDelete.Click += BtnDelete_Click;
+            btnPanel.Controls.Add(btnDelete);
+
+            Button btnRefresh = new Button();
+            btnRefresh.Text = "Làm mới";
+            btnRefresh.Width = 100;
+            btnRefresh.Left = 330;
+            btnRefresh.Click += BtnRefresh_Click;
+            btnPanel.Controls.Add(btnRefresh);
+
+            this.Controls.Add(btnPanel);
+
+            // DataGridView
+            DataGridView dgv = new DataGridView();
+            dgv.Name = "dgvDanhMuc";
+            dgv.Dock = DockStyle.Fill;
+            dgv.AutoGenerateColumns = false;
+            dgv.AllowUserToAddRows = false;
+            dgv.ReadOnly = true;
+            dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgv.Columns.Add("MaDM", "Mã Danh mục");
+            dgv.Columns.Add("TenDM", "Tên Danh mục");
+            this.Controls.Add(dgv);
+        }
+
+        private void LoadData()
+        {
+            try
+            {
+                _danhMucList = _danhMucBLL.GetAllDanhMuc();
+                DataGridView dgv = this.Controls["dgvDanhMuc"] as DataGridView;
+                if (dgv != null)
+                {
+                    dgv.DataSource = _danhMucList;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi khi tải dữ liệu: " + ex.Message);
+            }
+        }
+
+        private void BtnAdd_Click(object sender, EventArgs e)
+        {
+            DanhMucDialog dialog = new DanhMucDialog();
+            if (dialog.ShowDialog() == DialogResult.OK)
+            {
+                LoadData();
+            }
+        }
+
+        private void BtnEdit_Click(object sender, EventArgs e)
+        {
+            DataGridView dgv = this.Controls["dgvDanhMuc"] as DataGridView;
+            if (dgv.SelectedRows.Count > 0)
+            {
+                int maDM = (int)dgv.SelectedRows[0].Cells["MaDM"].Value;
+                DanhMuc dm = _danhMucBLL.GetDanhMucById(maDM);
+                DanhMucDialog dialog = new DanhMucDialog(dm);
+                if (dialog.ShowDialog() == DialogResult.OK)
+                {
+                    LoadData();
+                }
+            }
+            else
+            {
+                MessageBox.Show("Vui lòng chọn một danh mục để sửa");
+            }
+        }
+
+        private void BtnDelete_Click(object sender, EventArgs e)
+        {
+            DataGridView dgv = this.Controls["dgvDanhMuc"] as DataGridView;
+            if (dgv.SelectedRows.Count > 0)
+            {
+                int maDM = (int)dgv.SelectedRows[0].Cells["MaDM"].Value;
+                if (MessageBox.Show("Bạn có chắc chắn muốn xóa danh mục này?", "Xác nhận", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                {
+                    try
+                    {
+                        _danhMucBLL.DeleteDanhMuc(maDM);
+                        MessageBox.Show("Xóa danh mục thành công");
+                        LoadData();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Lỗi khi xóa: " + ex.Message);
+                    }
+                }
+            }
+            else
+            {
+                MessageBox.Show("Vui lòng chọn một danh mục để xóa");
+            }
+        }
+
+        private void BtnRefresh_Click(object sender, EventArgs e)
+        {
+            LoadData();
+        }
+
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.Name = "UC_DanhMucManager";
+            this.Size = new System.Drawing.Size(800, 600);
+            this.ResumeLayout(false);
+        }
+    }
+}

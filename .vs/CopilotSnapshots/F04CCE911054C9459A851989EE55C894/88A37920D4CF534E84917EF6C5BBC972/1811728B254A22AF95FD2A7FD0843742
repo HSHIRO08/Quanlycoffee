@@ -1,0 +1,161 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Windows.Forms;
+using QuanLyQuanCafe.BusinessLogic;
+using QuanLyQuanCafe.Models;
+
+namespace QuanLyQuanCafe
+{
+    public partial class UC_BanManager : UserControl
+    {
+        private BanBLL _banBLL;
+        private List<Ban> _banList;
+
+        public UC_BanManager()
+        {
+            InitializeComponent();
+            _banBLL = new BanBLL();
+            _banList = new List<Ban>();
+        }
+
+        private void UC_BanManager_Load(object sender, EventArgs e)
+        {
+            SetupUI();
+            LoadData();
+        }
+
+        private void SetupUI()
+        {
+            // Panel for buttons
+            Panel btnPanel = new Panel();
+            btnPanel.Height = 40;
+            btnPanel.Dock = DockStyle.Top;
+
+            Button btnAdd = new Button();
+            btnAdd.Text = "Thêm Bàn";
+            btnAdd.Width = 100;
+            btnAdd.Click += BtnAdd_Click;
+            btnPanel.Controls.Add(btnAdd);
+
+            Button btnEdit = new Button();
+            btnEdit.Text = "Sửa";
+            btnEdit.Width = 100;
+            btnEdit.Left = 110;
+            btnEdit.Click += BtnEdit_Click;
+            btnPanel.Controls.Add(btnEdit);
+
+            Button btnDelete = new Button();
+            btnDelete.Text = "Xóa";
+            btnDelete.Width = 100;
+            btnDelete.Left = 220;
+            btnDelete.Click += BtnDelete_Click;
+            btnPanel.Controls.Add(btnDelete);
+
+            Button btnRefresh = new Button();
+            btnRefresh.Text = "Làm mới";
+            btnRefresh.Width = 100;
+            btnRefresh.Left = 330;
+            btnRefresh.Click += BtnRefresh_Click;
+            btnPanel.Controls.Add(btnRefresh);
+
+            this.Controls.Add(btnPanel);
+
+            // DataGridView
+            DataGridView dgv = new DataGridView();
+            dgv.Name = "dgvBan";
+            dgv.Dock = DockStyle.Fill;
+            dgv.AutoGenerateColumns = true;
+            dgv.AllowUserToAddRows = false;
+            dgv.ReadOnly = true;
+            dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgv.Columns.Add("MaBan", "Mã Bàn");
+            dgv.Columns.Add("TenBan", "Tên Bàn");
+            dgv.Columns.Add("TrangThai", "Trạng thái");
+            this.Controls.Add(dgv);
+        }
+
+        private void LoadData()
+        {
+            try
+            {
+                _banList = _banBLL.GetAllBan();
+                DataGridView dgv = this.Controls["dgvBan"] as DataGridView;
+                if (dgv != null)
+                {
+                    dgv.DataSource = _banList;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi khi tải dữ liệu: " + ex.Message);
+            }
+        }
+
+        private void BtnAdd_Click(object sender, EventArgs e)
+        {
+            BanDialog dialog = new BanDialog();
+            if (dialog.ShowDialog() == DialogResult.OK)
+            {
+                LoadData();
+            }
+        }
+
+        private void BtnEdit_Click(object sender, EventArgs e)
+        {
+            DataGridView dgv = this.Controls["dgvBan"] as DataGridView;
+            if (dgv.SelectedRows.Count > 0)
+            {
+                int maBan = (int)dgv.SelectedRows[0].Cells["MaBan"].Value;
+                Ban ban = _banBLL.GetBanById(maBan);
+                BanDialog dialog = new BanDialog(ban);
+                if (dialog.ShowDialog() == DialogResult.OK)
+                {
+                    LoadData();
+                }
+            }
+            else
+            {
+                MessageBox.Show("Vui lòng chọn một bàn để sửa");
+            }
+        }
+
+        private void BtnDelete_Click(object sender, EventArgs e)
+        {
+            DataGridView dgv = this.Controls["dgvBan"] as DataGridView;
+            if (dgv.SelectedRows.Count > 0)
+            {
+                int maBan = (int)dgv.SelectedRows[0].Cells["MaBan"].Value;
+                if (MessageBox.Show("Bạn có chắc chắn muốn xóa bàn này?", "Xác nhận", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                {
+                    try
+                    {
+                        _banBLL.DeleteBan(maBan);
+                        MessageBox.Show("Xóa bàn thành công");
+                        LoadData();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Lỗi khi xóa: " + ex.Message);
+                    }
+                }
+            }
+            else
+            {
+                MessageBox.Show("Vui lòng chọn một bàn để xóa");
+            }
+        }
+
+        private void BtnRefresh_Click(object sender, EventArgs e)
+        {
+            LoadData();
+        }
+
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.Name = "UC_BanManager";
+            this.Size = new System.Drawing.Size(800, 600);
+            this.ResumeLayout(false);
+        }
+    }
+}

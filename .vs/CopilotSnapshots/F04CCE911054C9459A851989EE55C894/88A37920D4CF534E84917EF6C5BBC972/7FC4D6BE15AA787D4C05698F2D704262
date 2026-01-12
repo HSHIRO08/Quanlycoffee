@@ -1,0 +1,123 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Windows.Forms;
+using QuanLyQuanCafe.BusinessLogic;
+
+namespace QuanLyQuanCafe
+{
+    public partial class HoaDonDetailsForm : Form
+    {
+        private int _maHD;
+        private HoaDonBLL _hoaDonBLL;
+        private ChiTietHoaDonBLL _chiTietBLL;
+
+        public HoaDonDetailsForm(int maHD)
+        {
+            InitializeComponent();
+            _maHD = maHD;
+            _hoaDonBLL = new HoaDonBLL();
+            _chiTietBLL = new ChiTietHoaDonBLL();
+            this.StartPosition = FormStartPosition.CenterParent;
+            this.Size = new System.Drawing.Size(600, 400);
+            this.Text = $"Chi tiết Hóa đơn #{maHD}";
+        }
+
+        private void HoaDonDetailsForm_Load(object sender, EventArgs e)
+        {
+            SetupUI();
+            LoadDetails();
+        }
+
+        private void SetupUI()
+        {
+            // DataGridView for details
+            DataGridView dgv = new DataGridView();
+            dgv.Name = "dgvDetails";
+            dgv.Dock = DockStyle.Fill;
+            dgv.AutoGenerateColumns = false;
+            dgv.AllowUserToAddRows = false;
+            dgv.ReadOnly = true;
+            dgv.Columns.Add("MaDoUong", "Mã Đồ uống");
+            dgv.Columns.Add("SoLuong", "Số lượng");
+            dgv.Columns.Add("ThanhTien", "Thành tiền");
+            this.Controls.Add(dgv);
+
+            // Bottom panel with total
+            Panel bottomPanel = new Panel();
+            bottomPanel.Height = 60;
+            bottomPanel.Dock = DockStyle.Bottom;
+            bottomPanel.BorderStyle = BorderStyle.FixedSingle;
+
+            Label lblTotal = new Label();
+            lblTotal.Name = "lblTotal";
+            lblTotal.Text = "Tổng tiền: 0";
+            lblTotal.Left = 20;
+            lblTotal.Top = 15;
+            lblTotal.Width = 300;
+            lblTotal.Font = new System.Drawing.Font("Arial", 12, System.Drawing.FontStyle.Bold);
+            bottomPanel.Controls.Add(lblTotal);
+
+            Button btnClose = new Button();
+            btnClose.Text = "Đóng";
+            btnClose.Left = 350;
+            btnClose.Top = 15;
+            btnClose.Width = 80;
+            btnClose.Click += (s, e) => this.Close();
+            bottomPanel.Controls.Add(btnClose);
+
+            Button btnPrint = new Button();
+            btnPrint.Text = "In";
+            btnPrint.Left = 440;
+            btnPrint.Top = 15;
+            btnPrint.Width = 80;
+            btnPrint.Click += BtnPrint_Click;
+            bottomPanel.Controls.Add(btnPrint);
+
+            this.Controls.Add(bottomPanel);
+        }
+
+        private void LoadDetails()
+        {
+            try
+            {
+                var hoaDon = _hoaDonBLL.GetHoaDonById(_maHD);
+                var details = _chiTietBLL.GetChiTietByHoaDon(_maHD);
+
+                DataGridView dgv = this.Controls["dgvDetails"] as DataGridView;
+                dgv.DataSource = details;
+
+                decimal total = _hoaDonBLL.GetTotalAmount(_maHD);
+                Label lblTotal = this.Controls[1].Controls["lblTotal"] as Label;
+                lblTotal.Text = $"Tổng tiền: {total:C}";
+
+                if (hoaDon != null)
+                {
+                    this.Text = $"Chi tiết Hóa đơn #{_maHD} - Bàn {hoaDon.MaBan} - {hoaDon.NgayLap:dd/MM/yyyy HH:mm} - {hoaDon.TrangThaiThanhToan}";
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi khi tải dữ liệu: " + ex.Message);
+            }
+        }
+
+        private void BtnPrint_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                MessageBox.Show("Chức năng in sẽ được thực hiện trong phiên bản tiếp theo");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi: " + ex.Message);
+            }
+        }
+
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.Name = "HoaDonDetailsForm";
+            this.ResumeLayout(false);
+        }
+    }
+}

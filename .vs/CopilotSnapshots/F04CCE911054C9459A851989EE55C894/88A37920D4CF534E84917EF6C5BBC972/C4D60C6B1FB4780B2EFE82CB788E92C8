@@ -1,0 +1,114 @@
+﻿using System;
+using System.Windows.Forms;
+using QuanLyQuanCafe.BusinessLogic;
+using QuanLyQuanCafe.Models;
+
+namespace QuanLyQuanCafe
+{
+    public partial class DanhMucDialog : Form
+    {
+        private DanhMuc _danhMuc;
+        private DanhMucBLL _danhMucBLL;
+
+        public DanhMucDialog(DanhMuc danhMuc = null)
+        {
+            InitializeComponent();
+            _danhMuc = danhMuc;
+            _danhMucBLL = new DanhMucBLL();
+            this.StartPosition = FormStartPosition.CenterParent;
+            this.Size = new System.Drawing.Size(400, 150);
+            this.Text = danhMuc == null ? "Thêm Danh mục mới" : "Sửa Danh mục";
+        }
+
+        private void DanhMucDialog_Load(object sender, EventArgs e)
+        {
+            SetupUI();
+            if (_danhMuc != null)
+            {
+                LoadData();
+            }
+        }
+
+        private void SetupUI()
+        {
+            // Category name
+            Label lblName = new Label();
+            lblName.Text = "Tên danh mục:";
+            lblName.Left = 20;
+            lblName.Top = 20;
+            lblName.Width = 100;
+            this.Controls.Add(lblName);
+
+            TextBox txtName = new TextBox();
+            txtName.Name = "txtName";
+            txtName.Left = 120;
+            txtName.Top = 20;
+            txtName.Width = 200;
+            this.Controls.Add(txtName);
+
+            // Buttons
+            Button btnSave = new Button();
+            btnSave.Text = "Lưu";
+            btnSave.Left = 120;
+            btnSave.Top = 60;
+            btnSave.Width = 80;
+            btnSave.Click += BtnSave_Click;
+            this.Controls.Add(btnSave);
+
+            Button btnCancel = new Button();
+            btnCancel.Text = "Hủy";
+            btnCancel.Left = 210;
+            btnCancel.Top = 60;
+            btnCancel.Width = 80;
+            btnCancel.DialogResult = DialogResult.Cancel;
+            this.Controls.Add(btnCancel);
+        }
+
+        private void LoadData()
+        {
+            TextBox txtName = this.Controls["txtName"] as TextBox;
+            txtName.Text = _danhMuc.TenDM;
+        }
+
+        private void BtnSave_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                TextBox txtName = this.Controls["txtName"] as TextBox;
+
+                if (string.IsNullOrWhiteSpace(txtName.Text))
+                {
+                    MessageBox.Show("Vui lòng nhập tên danh mục");
+                    return;
+                }
+
+                if (_danhMuc == null)
+                {
+                    DanhMuc newDM = new DanhMuc(0, txtName.Text);
+                    _danhMucBLL.AddDanhMuc(newDM);
+                    MessageBox.Show("Thêm danh mục thành công");
+                }
+                else
+                {
+                    _danhMuc.TenDM = txtName.Text;
+                    _danhMucBLL.UpdateDanhMuc(_danhMuc);
+                    MessageBox.Show("Cập nhật danh mục thành công");
+                }
+
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi: " + ex.Message);
+            }
+        }
+
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.Name = "DanhMucDialog";
+            this.ResumeLayout(false);
+        }
+    }
+}
